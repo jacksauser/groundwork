@@ -16,6 +16,7 @@ of a blank file. **Nothing here is tied to any particular product, prompt, or da
 uv add groundwork                # core (zero required dependencies)
 uv add "groundwork[s3]"          # + boto3 for the S3 storage backend
 uv add "groundwork[env]"         # + python-dotenv for init_env()
+uv add "groundwork[otel]"        # + OpenTelemetry SDK + OTLP/HTTP exporter
 ```
 
 ## What's in it
@@ -75,6 +76,25 @@ origins = csv_list(os.environ.get("CORS_ORIGINS", ""))
 
 Pair with `pydantic-settings` for typed settings — these helpers cover the bits it
 doesn't (one-shot dotenv load, TOML overlay, comma-separated env parsing).
+
+### `groundwork.telemetry` — OTLP, off by default
+
+```python
+from groundwork.telemetry import setup_otlp
+
+setup_otlp(
+    enabled=settings.otel_enabled,           # False in dev/test → complete no-op
+    endpoint="https://collector.example/api/default",
+    service_name="my-api",
+    headers="Authorization=Basic <b64>,stream-name=default",
+    instrumentors=[lambda: FastAPIInstrumentor.instrument_app(app)],  # app-specific
+)
+```
+
+Wires global tracer + meter providers to an OTLP/HTTP collector and returns whether it
+activated. Emits nothing unless explicitly enabled with an endpoint, so local dev and
+tests stay silent. Framework instrumentation (FastAPI, SQLAlchemy, boto) is the caller's
+concern — pass it as `instrumentors`.
 
 ## Develop
 
