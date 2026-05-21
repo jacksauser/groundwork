@@ -67,15 +67,21 @@ tracking.
 ### `groundwork.config` — env + TOML + comma-lists
 
 ```python
-from groundwork.config import init_env, read_toml, csv_list, csv_set
+from groundwork.config import init_env, read_toml, csv_list, csv_set, merge_tiers
 
 init_env()                                    # load .env once, idempotent
 cfg = read_toml("app.toml")                   # {} if absent
 origins = csv_list(os.environ.get("CORS_ORIGINS", ""))
+
+# Usage tiers as data, not branches — overlay config-file overrides on defaults:
+tiers = merge_tiers(
+    {"free": {"limit": 3}, "pro": {"limit": -1}},
+    cfg.get("tiers", {}),
+)
 ```
 
 Pair with `pydantic-settings` for typed settings — these helpers cover the bits it
-doesn't (one-shot dotenv load, TOML overlay, comma-separated env parsing).
+doesn't (one-shot dotenv load, TOML overlay, comma-separated env parsing, tiered limits).
 
 ### `groundwork.telemetry` — OTLP, off by default
 
@@ -95,6 +101,32 @@ Wires global tracer + meter providers to an OTLP/HTTP collector and returns whet
 activated. Emits nothing unless explicitly enabled with an endpoint, so local dev and
 tests stay silent. Framework instrumentation (FastAPI, SQLAlchemy, boto) is the caller's
 concern — pass it as `instrumentors`.
+
+### `groundwork.eval` — a framework-free accuracy harness
+
+```python
+from groundwork.eval import run_eval, load_csv_manifest
+
+items = load_csv_manifest("manifest.csv")     # rows with a `label` column
+
+def predict(item):
+    verdict = my_model(item["path"])           # your inference call
+    return {"prediction": verdict}             # any extra keys are recorded too
+
+metrics = run_eval(items, predict, "results/", group_by=["category"])
+# → accuracy, per-class precision/recall, per-category breakdown, misclassifications;
+#   plus timestamped results_/metrics_ JSON written to results/.
+```
+
+The heart of an AI product: measure before/after every prompt or model change. Runs each
+item through `predict`, scores overall + per-class + per arbitrary group, records errors
+separately from misclassifications, and writes reproducible timestamped output.
+
+### Deploy script templates
+
+`templates/deploy/` holds parameterized PowerShell starting points (Cloudflare Pages
+site+SPA merge, Fly remote-build API deploy) — copy into a project's `scripts/`. Not part
+of the importable package; see [`templates/deploy/README.md`](templates/deploy/README.md).
 
 ## Develop
 

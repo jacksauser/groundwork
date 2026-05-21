@@ -49,3 +49,21 @@ def csv_list(value: str) -> list[str]:
 def csv_set(value: str) -> set[str]:
     """Parse a comma-separated string into a set of non-empty, trimmed items."""
     return set(csv_list(value))
+
+
+def merge_tiers(
+    defaults: dict[str, dict],
+    overrides: dict[str, dict] | None = None,
+) -> dict[str, dict]:
+    """Overlay per-tier override dicts on per-tier defaults.
+
+    Each tier resolves to ``{**defaults[tier], **overrides.get(tier, {})}``.
+    ``defaults`` defines the tier set — tiers present only in ``overrides`` are
+    ignored. Lets you express usage limits (e.g. anonymous/free/pro) as data with
+    config-file overrides, instead of branching logic scattered through the code.
+    """
+    overrides = overrides or {}
+    return {
+        name: {**values, **overrides.get(name, {})}
+        for name, values in defaults.items()
+    }
