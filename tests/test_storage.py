@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from groundwork.storage import LocalStorage, content_address
@@ -26,6 +28,17 @@ def test_local_prune_caps_file_count(tmp_path):
         s.save(f"f{i}.txt", b"x")
     files = [p for p in tmp_path.rglob("*") if p.is_file()]
     assert len(files) <= 2
+
+
+def test_local_prune_keeps_newest_and_never_over_prunes(tmp_path):
+    # Incremental saves: while under the cap, nothing is pruned; once over,
+    # only the oldest beyond the cap go. (Regression: under-cap must not delete.)
+    s = LocalStorage(tmp_path, max_files=3)
+    for i in range(5):
+        s.save(f"f{i}.txt", b"x")
+        time.sleep(0.01)  # distinct mtimes on fast filesystems
+    remaining = sorted(p.name for p in tmp_path.iterdir() if p.is_file())
+    assert remaining == ["f2.txt", "f3.txt", "f4.txt"]
 
 
 def test_content_address_is_stable_and_distinct():

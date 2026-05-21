@@ -39,11 +39,15 @@ class LocalStorage(Storage):
         return path
 
     def _prune(self) -> None:
+        if self._max_files is None:
+            return
         files = sorted(
             (p for p in self._root.rglob("*") if p.is_file()),
             key=lambda p: p.stat().st_mtime,
         )
-        excess = len(files) - (self._max_files or 0)
+        excess = len(files) - self._max_files
+        if excess <= 0:
+            return
         for p in files[:excess]:
             try:
                 p.unlink()

@@ -12,4 +12,4 @@ Generic, vendor-neutral building blocks extracted from real projects:
 Nothing here is tied to any particular product, prompt, or dataset.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
