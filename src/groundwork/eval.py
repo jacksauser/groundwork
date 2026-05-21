@@ -67,12 +67,22 @@ def compute_metrics(
     correct = sum(1 for r in valid if r[label_key] == r[prediction_key])
     accuracy = correct / len(valid) if valid else 0.0
 
-    resolved = labels if labels is not None else _derive_labels(valid, label_key, prediction_key)
+    resolved = (
+        labels
+        if labels is not None
+        else _derive_labels(valid, label_key, prediction_key)
+    )
     per_class: dict[str, dict] = {}
     for label in resolved:
-        tp = sum(1 for r in valid if r[label_key] == label and r[prediction_key] == label)
-        fp = sum(1 for r in valid if r[label_key] != label and r[prediction_key] == label)
-        fn = sum(1 for r in valid if r[label_key] == label and r[prediction_key] != label)
+        tp = sum(
+            1 for r in valid if r[label_key] == label and r[prediction_key] == label
+        )
+        fp = sum(
+            1 for r in valid if r[label_key] != label and r[prediction_key] == label
+        )
+        fn = sum(
+            1 for r in valid if r[label_key] == label and r[prediction_key] != label
+        )
         precision = tp / (tp + fp) if (tp + fp) else 0.0
         recall = tp / (tp + fn) if (tp + fn) else 0.0
         per_class[label] = {
@@ -92,7 +102,9 @@ def compute_metrics(
         "misclassifications": [r for r in valid if r[label_key] != r[prediction_key]],
     }
     for field in group_by:
-        metrics[f"per_{field}"] = _group_accuracy(valid, field, label_key, prediction_key)
+        metrics[f"per_{field}"] = _group_accuracy(
+            valid, field, label_key, prediction_key
+        )
     return metrics
 
 

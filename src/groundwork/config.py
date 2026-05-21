@@ -64,6 +64,5 @@ def merge_tiers(
     """
     overrides = overrides or {}
     return {
-        name: {**values, **overrides.get(name, {})}
-        for name, values in defaults.items()
+        name: {**values, **overrides.get(name, {})} for name, values in defaults.items()
     }

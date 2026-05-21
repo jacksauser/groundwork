@@ -132,9 +132,15 @@ of the importable package; see [`templates/deploy/README.md`](templates/deploy/R
 
 ```bash
 uv sync --extra dev
-uv run pytest
-uv run ruff check src/ tests/
+uv run ruff check src/ tests/      # lint
+uv run ruff format src/ tests/     # format
+uv run pyright                     # type check
+uv run pytest                      # tests
+uv run pre-commit install          # once: auto-run ruff + pytest on every commit
 ```
+
+CI (`.github/workflows/ci.yml`) runs the same lint / format / type-check / test gate on
+every push and PR.
 
 ## License
 

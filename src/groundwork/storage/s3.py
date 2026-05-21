@@ -16,7 +16,9 @@ class S3Storage(Storage):
     (``pip install groundwork[s3]``) and AWS credentials in the environment
     (env vars or an instance role). The bucket must already exist."""
 
-    def __init__(self, bucket: str, prefix: str = "", region: str | None = None) -> None:
+    def __init__(
+        self, bucket: str, prefix: str = "", region: str | None = None
+    ) -> None:
         if not bucket:
             raise ValueError("S3Storage requires a bucket name")
         try:
