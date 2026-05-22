@@ -10,7 +10,23 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Jack Sauser" }]
 readme = "README.md"
+keywords = ["llm", "ai", "vision", "prompts", "eval", "llmops", "scaffolding"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/jacksauser/groundwork"
+Repository = "https://github.com/jacksauser/groundwork"
+Issues = "https://github.com/jacksauser/groundwork/issues"
+Changelog = "https://github.com/jacksauser/groundwork/blob/master/CHANGELOG.md"
 
 [project.optional-dependencies]
 s3 = ["boto3>=1.34.0"]

@@ -1,23 +1,39 @@
 # groundwork
 
-Reusable, vendor-neutral scaffolding for building LLM/vision products fast.
+**Reusable, vendor-neutral building blocks for shipping LLM/vision products fast.**
 
-These are the generic building blocks I keep needing on every new project — extracted
-into a clean library I own, so the next product starts from working foundations instead
-of a blank file. **Nothing here is tied to any particular product, prompt, or dataset.**
+[![CI](https://github.com/jacksauser/groundwork/actions/workflows/ci.yml/badge.svg)](https://github.com/jacksauser/groundwork/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 
-- **MIT licensed**, created 2026-05-21.
-- Companion to my [founder playbook](../founder-playbook) — the playbook describes the
-  patterns; this is the runnable code for them.
+`groundwork` is the generic scaffolding you reach for on every LLM/vision project — typed
+config, swappable storage, versioned prompts, a model-provider interface, OTLP telemetry,
+and a tiny eval harness — as a clean, tested, dependency-light library. **Nothing here is
+tied to any particular product, prompt, or dataset:** you inject your specifics, the
+library stays generic.
+
+### Why
+
+- **Start from working foundations**, not a blank file.
+- **Swap implementations by config, not code** — local ↔ S3 storage, one model provider
+  for another.
+- **Dependency-light core** — optional backends (boto3, OpenTelemetry, python-dotenv) live
+  behind extras; install only what you use.
+- **Tested and type-checked** — `ruff` + `pyright` + `pytest`, enforced in CI.
 
 ## Install
 
+Until it's on PyPI, install from GitHub — pin a tag for reproducibility:
+
 ```bash
-uv add groundwork                # core (zero required dependencies)
-uv add "groundwork[s3]"          # + boto3 for the S3 storage backend
-uv add "groundwork[env]"         # + python-dotenv for init_env()
-uv add "groundwork[otel]"        # + OpenTelemetry SDK + OTLP/HTTP exporter
+uv add "groundwork @ git+https://github.com/jacksauser/groundwork.git@v0.1.1"
+# with optional backends:
+uv add "groundwork[s3] @ git+https://github.com/jacksauser/groundwork.git@v0.1.1"    # boto3 (S3 backend)
+uv add "groundwork[env] @ git+https://github.com/jacksauser/groundwork.git@v0.1.1"   # python-dotenv (init_env)
+uv add "groundwork[otel] @ git+https://github.com/jacksauser/groundwork.git@v0.1.1"  # OpenTelemetry exporter
 ```
+
+`pip install "groundwork @ git+https://github.com/jacksauser/groundwork.git@v0.1.1"` works too.
 
 ## What's in it
 
